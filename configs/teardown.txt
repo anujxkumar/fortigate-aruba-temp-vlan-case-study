@@ -1,0 +1,29 @@
+# Teardown (same day, after the PC is on DHCP or a proper static in the real LAN)
+
+## ArubaOS-CX
+configure terminal
+interface 1/1/<pc-port>
+  vlan access <production-vlan>
+  no description
+  exit
+interface 1/1/<uplink-to-fortigate>
+  vlan trunk allowed <EXISTING_LIST>        # the list WITHOUT 100
+  exit
+no vlan 100
+end
+write memory
+
+## FortiGate (dependencies first: policies -> DNS -> interface -> address)
+config firewall policy
+    delete <id of TEMP-to-Internet>
+    delete <id of SSLVPN-to-TEMP-RDP>
+end
+config system dns-server
+    delete "TEMP_VLAN100"
+end
+config system interface
+    delete "TEMP_VLAN100"
+end
+config firewall address
+    delete "TEMP_NET"
+end

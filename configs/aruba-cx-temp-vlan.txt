@@ -1,0 +1,20 @@
+! ArubaOS-CX 6100 (L2 only). Find the port first:
+!   show mac-address-table address xxxx.xxxx.xxxx
+!   show vlan port 1/1/<uplink>          <- note the CURRENT allowed VLAN list before changing it
+configure terminal
+vlan 100
+  name TEMP-LEGACY
+  exit
+interface 1/1/<pc-port>
+  description TEMP legacy static IP PC
+  vlan access 100
+  exit
+interface 1/1/<uplink-to-fortigate>
+  vlan trunk allowed <EXISTING_LIST>,100
+  exit
+end
+write memory
+! Verify
+show vlan 100
+show interface 1/1/<pc-port>
+show mac-address-table vlan 100
