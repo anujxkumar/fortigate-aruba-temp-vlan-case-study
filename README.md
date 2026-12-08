@@ -3,6 +3,18 @@
 > **Use this when:** a remote user's PC has a leftover static IP from old equipment, the user has no admin rights, and you need it online (or reachable) right now.
 > **Platforms:** FortiGate, ArubaOS-CX 6100 (L2)  ·  **Effort:** 30–60 min  ·  **Risk:** Low (isolated, temporary)
 
+## Contents
+- [Repository contents](#repository-contents)
+- [1. Overview & scope](#1-overview--scope)
+- [2. Review / discovery](#2-review--discovery)
+- [3. Planning](#3-planning)
+- [4. Deployment / configuration](#4-deployment--configuration)
+- [5. Validation & testing](#5-validation--testing)
+- [6. Rollback / teardown (do this the same day)](#6-rollback--teardown-do-this-the-same-day)
+- [7. Findings & exceptions](#7-findings--exceptions)
+- [8. Lessons learned](#8-lessons-learned)
+- [References](#references)
+
 ## Repository contents
 | Path | What it is |
 |---|---|
@@ -12,7 +24,6 @@
 | [`scripts/Get-NetConfigForHelpdesk.ps1`](scripts/Get-NetConfigForHelpdesk.ps1) | Runs without admin rights; prints IP/mask/gateway/DNS/MAC in a copy-paste block for the engineer |
 | [`docs/arubaos-cx-cheatsheet.md`](docs/arubaos-cx-cheatsheet.md) | The ArubaOS-CX commands used here (and the 6100 L2-only gotchas) |
 
-
 ---
 
 ## 1. Overview & scope
@@ -21,7 +32,11 @@
 ---
 
 ## 2. Review / discovery
-1. Have someone read out `ipconfig /all`: **IP, mask, gateway, DNS, MAC**.
+1. Have the user run [`Get-NetConfigForHelpdesk.ps1`](scripts/Get-NetConfigForHelpdesk.ps1) (no admin rights needed). It prints IP, mask, gateway, DNS and MAC in one block they can paste into the ticket or chat:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Get-NetConfigForHelpdesk.ps1
+```
+Or have them read out `ipconfig /all`.
 2. Find the switch port without walking the floor:
    ```
    show mac-address-table address <xxxx.xxxx.xxxx>     # ArubaOS-CX, dotted MAC format
@@ -44,6 +59,7 @@
 ## 4. Deployment / configuration
 
 ### FortiGate
+Full file: [`configs/fortigate-temp-vlan.conf`](configs/fortigate-temp-vlan.conf). Paste it in the CLI after replacing the VLAN ID, gateway IP and interface names.
 ```
 config system interface
     edit "TEMP_VLAN100"
@@ -95,6 +111,7 @@ end
 ```
 
 ### ArubaOS-CX 6100 (L2 only)
+Full file: [`configs/aruba-cx-temp-vlan.txt`](configs/aruba-cx-temp-vlan.txt). Check the current allowed list first with `show running-config interface 1/1/<uplink>`; more commands and the 6100 L2-only gotchas are in [`docs/arubaos-cx-cheatsheet.md`](docs/arubaos-cx-cheatsheet.md).
 ```
 configure terminal
 vlan 100
@@ -122,6 +139,8 @@ write memory
 ---
 
 ## 6. Rollback / teardown (do this the same day)
+The exact commands for both devices, in reverse order, are in [`configs/teardown.txt`](configs/teardown.txt).
+
 1. Fix the PC: DHCP, or a proper static in the real LAN.
 2. Move the switch port back to the production VLAN; remove VLAN 100 from the trunk; `write memory`.
 3. Delete the FortiGate policies, DNS server entry, VLAN interface and address object, in that order (dependencies first).
@@ -144,3 +163,16 @@ write memory
 1. When you can't change the endpoint, **match the network to the endpoint**.
 2. MAC-table lookups beat walking the floor.
 3. Build every temporary fix with its teardown steps written down first.
+
+---
+
+## References
+**Fortinet**
+- [Interface settings (VLAN interfaces)](https://docs.fortinet.com/document/fortigate/7.0.0/administration-guide/574723)
+- [FortiGate DNS server](https://docs.fortinet.com/document/fortigate/7.4.6/administration-guide/960561)
+- [Basic DNS server configuration example (recursive mode)](https://docs.fortinet.com/document/fortigate/7.2.8/administration-guide/612974)
+
+**HPE Aruba Networking (AOS-CX)**
+- [AOS-CX CLI Bank, 6000/6100 switch series](https://arubanetworking.hpe.com/techdocs/AOS-CX/AOSCX-CLI-Bank/cli_6000-6100/Content/home.htm)
+- [AOS-CX 10.07 Layer 2 Bridging Guide for 6100 and 6200](https://arubanetworking.hpe.com/techdocs/AOS-CX/10.07/HTML/5200-7865/Content/home.htm)
+- [vlan trunk native / allowed (CLI reference)](https://arubanetworking.hpe.com/techdocs/AOS-CX/AOSCX-CLI-Bank/cli_6300-6400/Content/Chp_VLANs/VLAN_cmds/vla-tru-nat.htm)
