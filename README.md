@@ -3,6 +3,13 @@
 > **Use this when:** a remote user's PC has a leftover static IP from old equipment, the user has no admin rights, and you need it online (or reachable) right now.
 > **Platforms:** FortiGate, ArubaOS-CX 6100 (L2)  ·  **Effort:** 30–60 min  ·  **Risk:** Low (isolated, temporary)
 
+> [!NOTE]
+> **In plain words:** A remote user's PC was stuck with an old, fixed network address, so it couldn't get online, and the user had no admin rights to change it. Instead of sending someone to the desk, the fix was to bring the network to the PC: a temporary network that matched its old settings, there just long enough to reach the PC and fix it properly.
+>
+> **Who it helps:** Support engineers who like a clever, low-risk fix.  
+> **What you end up with:** The PC back online and corrected, and the temporary network removed.  
+> **Real-world size:** 30–60 minutes.
+
 **At a glance**
 
 ```mermaid
