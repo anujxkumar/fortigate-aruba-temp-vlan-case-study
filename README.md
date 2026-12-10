@@ -3,6 +3,17 @@
 > **Use this when:** a remote user's PC has a leftover static IP from old equipment, the user has no admin rights, and you need it online (or reachable) right now.
 > **Platforms:** FortiGate, ArubaOS-CX 6100 (L2)  ·  **Effort:** 30–60 min  ·  **Risk:** Low (isolated, temporary)
 
+**At a glance**
+
+```mermaid
+flowchart LR
+  PC["User PC<br/>leftover static IP"] --> SW["Aruba switch port"]
+  SW -- "temporary VLAN<br/>matching old subnet" --> FG["FortiGate<br/>temp interface"]
+  FG --> NET["Internet + remote<br/>support session"]
+  NET --> FIX["Set PC to DHCP"]
+  FIX --> BACK["Port back to<br/>normal VLAN"]
+```
+
 ## Contents
 - [Repository contents](#repository-contents)
 - [1. Overview & scope](#1-overview--scope)
