@@ -184,6 +184,14 @@ The exact commands for both devices, in reverse order, are in [`configs/teardown
 
 ---
 
+## Symptoms and error messages this guide helps with
+
+If you searched for one of these, you're in the right place:
+
+- **PC doesn't get an IP address on a new VLAN (FortiGate + Aruba switch)**: VLAN tagging on the switch port and DHCP on the FortiGate interface.
+- **Tagged vs untagged ports on Aruba switches**: Port configuration for a temporary VLAN.
+- **Create a temporary isolated VLAN for one device on FortiGate**: Step-by-step case study.
+
 ## References
 **Fortinet**
 - [Interface settings (VLAN interfaces)](https://docs.fortinet.com/document/fortigate/7.0.0/administration-guide/574723)
